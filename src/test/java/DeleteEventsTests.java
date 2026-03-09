@@ -72,5 +72,13 @@ public class DeleteEventsTests {
         assertTrue(!getResponse.asString().contains(id));
     }
 
+    @Test
+    public void deleteEventWithoutTokenTest() {
+        Response deleteResponse = new EVPrimeClient()
+                .deleteEvent(id, "");
+
+        assertTrue(deleteResponse.statusCode() == 401);
+    }
+
 
 }

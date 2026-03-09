@@ -81,6 +81,13 @@ public class GetEventsTests {
         assertTrue(response.asString().contains(id));
     }
 
+    @Test
+    public void getSingleEventWithNonExistingIdTest() {
+        Response response = new EVPrimeClient().getSingleEvent("000000000000000000000000");
+        assertEquals(200, response.statusCode());
+    }
+
+
     @After
     public void deleteEvent() throws SQLException {
         assertTrue(dbClient.isEventDeleted(id));

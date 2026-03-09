@@ -65,7 +65,6 @@ public class PutEventsTests {
 
     @Test
     public void successfulUpdateEventTest() throws SQLException {
-        // update body (same as you did in Postman)
         updateEventRequest = new PostEventDataFactory(PostUpdateEventObjectBuilder.createBodyForPostEvent())
                 .setTitle("Arsenal vs Chelsea - Premier League")
                 .setImage("http://images.com/arsenal-chelsea-updated.jpg")
@@ -87,6 +86,38 @@ public class PutEventsTests {
         assertEquals(updateEventRequest.getDate(), dbClient.getEventFromDB(id).getDate());
         assertEquals(updateEventRequest.getLocation(), dbClient.getEventFromDB(id).getLocation());
         assertEquals(updateEventRequest.getDescription(), dbClient.getEventFromDB(id).getDescription());
+    }
+
+    @Test
+    public void updateEventWithoutTokenTest() {
+        updateEventRequest = new PostEventDataFactory(PostUpdateEventObjectBuilder.createBodyForPostEvent())
+                .setTitle("Arsenal vs Chelsea - Premier League")
+                .setImage("http://images.com/arsenal-chelsea-updated.jpg")
+                .setDate("2026-03-16")
+                .setLocation("Emirates Stadium, London")
+                .setDescription("Updated match details for Arsenal vs Chelsea")
+                .createRequest();
+
+        Response response = new EVPrimeClient()
+                .putEvent(updateEventRequest, "", id);
+
+        assertTrue(response.statusCode() == 401 || response.statusCode() == 403);
+    }
+
+    @Test
+    public void updateNonExistingEventTest() {
+        updateEventRequest = new PostEventDataFactory(PostUpdateEventObjectBuilder.createBodyForPostEvent())
+                .setTitle("Arsenal vs Chelsea - Premier League")
+                .setImage("http://images.com/arsenal-chelsea-updated.jpg")
+                .setDate("2026-03-16")
+                .setLocation("Emirates Stadium, London")
+                .setDescription("Updated match details for Arsenal vs Chelsea")
+                .createRequest();
+
+        Response response = new EVPrimeClient()
+                .putEvent(updateEventRequest, loginResponseBody.getToken(), "11111111-1111-1111-1111-111111111111");
+
+        assertTrue(response.statusCode() < 500);
     }
 
     @After
